@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Natija — Mock Test</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--card:#0f1318;--border:#1c2330;--accent:#00c896;--text:#e8eaed;--dim:#5a6375;--gold:#d2b35f;--danger:#ff4444}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+#inputScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.icard{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:32px 22px;width:100%;max-width:400px;text-align:center}
+.icard .ico{font-size:48px;margin-bottom:12px}
+.icard h2{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(135deg,#00c896,#3a7bd5);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.icard p{color:var(--dim);font-size:13px;margin-bottom:22px;line-height:1.6}
+textarea{width:100%;min-height:86px;padding:14px;background:#0a0d12;border:1.5px solid var(--border);border-radius:14px;color:var(--text);font-size:12px;font-family:monospace;resize:none;outline:none;line-height:1.5;transition:.2s}
+textarea:focus{border-color:var(--accent)}
+textarea::placeholder{color:#2a3040}
+.btn{width:100%;padding:15px;margin-top:12px;background:linear-gradient(135deg,#00c896,#3a7bd5);border:none;border-radius:14px;color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:15px;cursor:pointer;transition:.15s}
+.btn:active{transform:scale(.97)}
+.err{color:var(--danger);font-size:12px;margin-top:10px;display:none}
+
+#loadScreen{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:99}
+.ring{width:54px;height:54px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loadTxt{color:var(--dim);font-size:13px;text-align:center;max-width:240px;line-height:1.6}
+
+#resultScreen{padding-bottom:30px}
+.hero{padding:32px 18px 20px;text-align:center;background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(0,200,150,.07),transparent 70%)}
+.av-ring{width:86px;height:86px;border-radius:50%;margin:0 auto 12px;background:linear-gradient(135deg,#00c896,#3a7bd5);padding:2.5px}
+.av-inner{width:100%;height:100%;border-radius:50%;object-fit:cover;background:var(--card);display:block}
+.av-ph{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--accent)}
+.uname{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:3px}
+.uhandle{color:var(--dim);font-size:12px;margin-bottom:20px}
+.sring-wrap{width:130px;height:130px;position:relative;margin:0 auto 10px}
+.sring-wrap svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.sring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sbig{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;line-height:1}
+.slbl{font-size:10px;color:var(--dim);margin-top:2px}
+.lvl{display:inline-block;padding:5px 16px;border-radius:20px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px}
+
+.srow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 14px 14px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 8px;text-align:center}
+.sv{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--accent)}
+.sn{font-size:10px;color:var(--dim);margin-top:3px;line-height:1.3}
+
+.bsec{padding:0 14px 14px}
+.btitle{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:10px}
+.bcard{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.brow{display:flex;align-items:center;padding:12px 14px;gap:10px;border-bottom:1px solid var(--border)}
+.brow:last-child{border-bottom:none}
+.bico{font-size:18px;flex-shrink:0}
+.binfo{flex:1}
+.blbl{font-size:13px;font-weight:500}
+.bsub{font-size:11px;color:var(--dim);margin-top:2px}
+.bpct{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.bbar{height:3px;background:#1c2330;border-radius:2px;margin-top:4px;width:70px}
+.bfill{height:3px;border-radius:2px}
+
+.cbtn-wrap{padding:0 14px}
+.cbtn{width:100%;padding:15px;background:rgba(0,200,150,.08);border:1.5px solid rgba(0,200,150,.25);border-radius:14px;color:var(--accent);font-family:'Syne',sans-serif;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.cbtn:active{transform:scale(.97)}
+
+#certOverlay{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;overflow-y:auto;padding:20px 12px 30px;display:flex;flex-direction:column;align-items:center;gap:0}
+.cert{width:min(100%,400px);background:#f8f4e8;color:#1a1a1a;border-radius:12px;overflow:hidden;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.c-bg{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(45deg,transparent,transparent 7px,rgba(210,179,95,.07) 7px,rgba(210,179,95,.07) 8px)}
+.c-bord{position:absolute;inset:9px;border:1.5px solid #d2b35f;border-radius:8px;pointer-events:none}
+.c-in{position:relative;z-index:1;padding:24px 20px}
+.c-head{text-align:center;margin-bottom:12px}
+.c-org{font-size:11.5px;font-weight:700;line-height:1.5;color:#1a1a1a}
+.c-div{height:1.5px;background:linear-gradient(90deg,transparent,#d2b35f,transparent);margin:10px 0 14px}
+.c-title{font-size:13.5px;font-weight:700;text-align:center;line-height:1.5;margin-bottom:18px}
+.c-body{display:flex;gap:12px;margin-bottom:16px}
+.c-pbox{flex-shrink:0;width:76px}
+.c-photo{width:76px;height:90px;object-fit:cover;border:1.5px solid #d2b35f;border-radius:5px;display:block}
+.c-pph{width:76px;height:90px;border:1.5px solid #d2b35f;border-radius:5px;background:#f0e8cc;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#b89a3a}
+.c-fields{flex:1}
+.c-row{display:flex;margin-bottom:5px;font-size:11.5px;line-height:1.4}
+.c-key{color:#666;min-width:105px;flex-shrink:0}
+.c-val{font-weight:700;color:#1a1a1a;word-break:break-word}
+.c-scores{background:rgba(210,179,95,.1);border:1px solid rgba(210,179,95,.3);border-radius:7px;padding:10px 12px;margin-bottom:14px}
+.c-stitle{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8a6b00;margin-bottom:8px}
+.c-srow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.c-sval{font-weight:700}
+.c-stotal{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(210,179,95,.4);padding-top:7px;margin-top:7px}
+.c-stlbl{font-size:12px;font-weight:700}
+.c-stval{font-size:19px;font-weight:800}
+.c-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700;background:#d2b35f;color:#fff;margin-left:6px}
+.c-foot{display:flex;justify-content:space-between;align-items:flex-end}
+.c-sign{text-align:right;font-size:10.5px;color:#666;line-height:1.7}
+.c-sign b{font-size:11px;color:#1a1a1a}
+.c-notice{font-size:9.5px;color:#888;text-align:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(210,179,95,.25);font-style:italic}
+.cert-acts{display:flex;gap:8px;width:min(100%,400px);margin-top:10px}
+.btn-cl{flex:1;padding:13px;background:transparent;border:1px solid var(--border);border-radius:12px;color:var(--dim);font-size:13px;cursor:pointer}
+.btn-sh{flex:2;padding:13px;background:linear-gradient(135deg,#00c896,#3a7bd5);border:none;border-radius:12px;color:#000;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;cursor:pointer}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="inputScreen">
+  <div class="icard">
+    <div class="ico">🏆</div>
+    <h2>Natijani ko'rish</h2>
+    <p>Test yakunida berilgan shifrlangan kodni kiriting</p>
+    <textarea id="codeIn" placeholder="Shifrlangan kodni shu yerga yopishtirinq..."></textarea>
+    <button class="btn" onclick="run()">⚡ Natijani hisoblash</button>
+    <div class="err" id="errMsg">❌ Kod noto'g'ri. Qayta tekshiring.</div>
+  </div>
+</div>
+
+<div id="loadScreen" class="hidden">
+  <div class="ring"></div>
+  <div id="loadTxt">Yuklanmoqda...</div>
+</div>
+
+<div id="resultScreen" class="hidden"></div>
+
+<div id="certOverlay" class="hidden">
+  <div class="cert">
+    <div class="c-bg"></div><div class="c-bord"></div>
+    <div class="c-in" id="certIn"></div>
+  </div>
+  <div class="cert-acts">
+    <button class="btn-cl" onclick="closeCert()">✕ Yopish</button>
+    <button class="btn-sh" onclick="shareCert()">📤 Ulashish</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+<script>
+// ══════════════════════════════════════════
+//  CONFIG  ← o'zgartiring
+// ══════════════════════════════════════════
+const FIREBASE_URL = "https://YOUR_DB-default-rtdb.firebaseio.com";
+const CIPHER       = "idrisxon_academy_2024";  // bot.py + test_app.html bilan bir xil
+const AI_URL       = "https://freeai.logise1123.workers.dev/";
+const AI_MODEL     = "deepseek-math-7b-instruct";
+
+// ══════════════════════════════════════════
+//  FIREBASE
+// ══════════════════════════════════════════
+firebase.initializeApp({ databaseURL: FIREBASE_URL });
+const fbDb = firebase.database();
+
+// ══════════════════════════════════════════
+//  TELEGRAM
+// ══════════════════════════════════════════
+const tg      = window.Telegram?.WebApp;
+tg?.expand();
+const tgUser  = tg?.initDataUnsafe?.user || {};
+const TG_NAME = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || "Foydalanuvchi";
+const TG_NICK = tgUser.username ? "@" + tgUser.username : "";
+const TG_PIC  = tgUser.photo_url || null;
+
+let _res = {};
+
+// ══════════════════════════════════════════
+//  DECODE
+//  Kodda: { id, answers:{"1":1,"2":0,...}, test_id, date }
+//  Statiskta YO'Q — u Firebase'dan olinadi
+// ══════════════════════════════════════════
+function decode(enc) {
+  try {
+    let b64 = enc.trim().replace(/-/g, "+").replace(/_/g, "/");
+    while (b64.length % 4) b64 += "=";
+    const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const key   = CIPHER;
+    return JSON.parse(
+      Array.from(bytes).map((b, i) => String.fromCharCode(b ^ key.charCodeAt(i % key.length))).join("")
+    );
+  } catch { return null; }
+}
+
+// ══════════════════════════════════════════
+//  FIREBASE DAN STATS OLISH
+//  { "1":[total,correct], "2":[total,correct], ... }
+//  Har foydalanuvchi test topshirsa bot bu qiymatlarni yangilaydi
+// ══════════════════════════════════════════
+async function getStats(testId) {
+  // 1. test_id orqali to'g'ri test stats
+  if (testId) {
+    try {
+      const snap = await fbDb.ref(`tests/${testId}/stats`).once("value");
+      const val  = snap.val();
+      if (val && typeof val === "object") return val;
+    } catch(e) { console.warn("stats xato:", e); }
+  }
+
+  // 2. Faol test stats
+  try {
+    const activeSnap = await fbDb.ref("active_test/test_id").once("value");
+    const aId        = activeSnap.val();
+    if (aId) {
+      const snap2 = await fbDb.ref(`tests/${aId}/stats`).once("value");
+      const val2  = snap2.val();
+      if (val2 && typeof val2 === "object") return val2;
+    }
+  } catch(e) { console.warn("active stats xato:", e); }
+
+  // 3. Hech narsa topilmasa — neytral default (50% qiyinlik)
+  console.warn("Stats topilmadi, default ishlatilmoqda");
+  const def = {};
+  for (let i = 1; i <= 32; i++) def[String(i)] = [50, 25];
+  for (let i = 33; i <= 35; i++) def[String(i)] = [50, 25];
+  for (let i = 36; i <= 45; i++) { def[`${i}a`] = [50, 25]; def[`${i}b`] = [50, 25]; }
+  return def;
+}
+
+// ══════════════════════════════════════════
+//  DEEPSEEK MATH → RASCH
+//  stats  = { "1":[25,12], "2":[25,18], ... }  ← Firebase'dan
+//  answers= { "1":1, "2":0, "36a":1, ... }     ← koddan
+// ══════════════════════════════════════════
+async function raschViaAI(stats, answers) {
+  const prompt =
+`You are a precise math calculator. Compute Rasch IRT model.
+
+questions_data = ${JSON.stringify(stats)}
+user_answers   = ${JSON.stringify(answers)}
+
+ALGORITHM:
+1. For each question key q:
+   p[q] = clamp(questions_data[q][1] / questions_data[q][0], 0.02, 0.98)
+   beta[q] = ln((1-p[q]) / p[q])
+
+2. theta = 0.0; repeat 20 times:
+   P[q] = 1 / (1 + exp(-(theta - beta[q])))
+   delta = sum(user_answers[q] - P[q]) / sum(P[q] * (1 - P[q]))
+   theta = theta + delta
+
+3. score = clamp(((theta + 4) / 8) * 100, 0, 100)
+
+4. Count:
+   alg_correct  = sum user_answers[q] for q keys where numeric part <= 22
+   geo_correct  = sum user_answers[q] for q keys where numeric part >= 23
+   total_correct = sum of all user_answers values
+
+Return ONLY this JSON (no extra text):
+{"theta":0.000,"score":0.00,"total_correct":0,"alg_correct":0,"geo_correct":0}`;
+
+  const resp = await fetch(AI_URL, {
+    method:  "POST",
+    headers: { "Content-Type": "application/json" },
+    body:    JSON.stringify({ model: AI_MODEL, messages: [{ role: "user", content: prompt }] })
+  });
+
+  const data = await resp.json();
+  const txt  = (data?.choices?.[0]?.message?.content || "").trim();
+
+  // JSON ni chiqarib olish
+  const m = txt.match(/\{[^{}]*\}/);
+  if (!m) throw new Error("AI javob formati xato: " + txt.slice(0, 150));
+  return JSON.parse(m[0]);
+}
+
+// ══════════════════════════════════════════
+//  MAIN
+// ══════════════════════════════════════════
+async function run() {
+  const raw = document.getElementById("codeIn").value.trim();
+  if (!raw) return;
+
+  document.getElementById("errMsg").style.display = "none";
+
+  // 1. Decode — kodda faqat answers va test meta
+  const payload = decode(raw);
+  if (!payload || !payload.answers) {
+    document.getElementById("errMsg").style.display = "block";
+    return;
+  }
+
+  // 2. Loading
+  document.getElementById("inputScreen").classList.add("hidden");
+  document.getElementById("loadScreen").classList.remove("hidden");
+
+  try {
+    // 3. Firebase'dan statistika
+    setLoad("📡 Statistika Firebase'dan yuklanmoqda...");
+    const stats = await getStats(payload.test_id);
+
+    // 4. Rasch
+    setLoad("🧮 DeepSeek Math Rasch hisoblayapti...");
+    const result = await raschViaAI(stats, payload.answers);
+
+    // 5. Daraja
+    const { lvl, lc } = getLevel(result.score);
+    result.level      = lvl;
+    result.levelColor = lc;
+    result.testId     = payload.test_id || raw.slice(-8);
+    result.date       = payload.date    || new Date().toLocaleDateString("uz-UZ");
+
+    // alg/geo total hisoblash
+    const keys = Object.keys(payload.answers);
+    result.alg_total = keys.filter(k => { const n = parseInt(k); return n >= 1  && n <= 22; }).length;
+    result.geo_total = keys.filter(k => { const n = parseInt(k); return n >= 23 && n <= 45; }).length;
+
+    _res = result;
+    document.getElementById("loadScreen").classList.add("hidden");
+    renderResult(result);
+
+  } catch (e) {
+    setLoad("❌ Xato: " + e.message);
+    console.error(e);
+  }
+}
+
+function setLoad(t) { document.getElementById("loadTxt").textContent = t; }
+
+function getLevel(sc) {
+  sc = parseFloat(sc);
+  if (sc >= 85) return { lvl: "A1 — Yuqori",       lc: "#00e676" };
+  if (sc >= 70) return { lvl: "A2 — Yaxshi",        lc: "#00c896" };
+  if (sc >= 55) return { lvl: "B1 — O'rta",         lc: "#40c4ff" };
+  if (sc >= 40) return { lvl: "B2 — Qoniqarli",     lc: "#f5c842" };
+  if (sc >= 25) return { lvl: "C1 — Past",          lc: "#ff9800" };
+  return               { lvl: "NC — Yetarli emas",  lc: "#ff4444" };
+}
+
+// ══════════════════════════════════════════
+//  RENDER RESULT
+// ══════════════════════════════════════════
+function renderResult(r) {
+  const ini  = TG_NAME.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase() || "??";
+  const circ = 2 * Math.PI * 52;
+  const dash = circ - (parseFloat(r.score) / 100) * circ;
+  const ap   = r.alg_total ? Math.round(r.alg_correct / r.alg_total * 100) : 0;
+  const gp   = r.geo_total ? Math.round(r.geo_correct / r.geo_total * 100) : 0;
+
+  document.getElementById("resultScreen").innerHTML = `
+  <div class="hero">
+    <div class="av-ring">
+      ${TG_PIC
+        ? `<img src="${TG_PIC}" class="av-inner" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="av-ph" style="display:none">${ini}</div>`
+        : `<div class="av-ph">${ini}</div>`}
+    </div>
+    <div class="uname">${TG_NAME}</div>
+    <div class="uhandle">${TG_NICK}</div>
+    <div class="sring-wrap">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="52" fill="none" stroke="#1c2330" stroke-width="7"/>
+        <circle cx="65" cy="65" r="52" fill="none" stroke="${r.levelColor}" stroke-width="7"
+          stroke-linecap="round" stroke-dasharray="${circ.toFixed(2)}"
+          stroke-dashoffset="${dash.toFixed(2)}" style="transition:stroke-dashoffset 1.2s ease"/>
+      </svg>
+      <div class="sring-center">
+        <div class="sbig" style="color:${r.levelColor}">${r.score}</div>
+        <div class="slbl">/ 100</div>
+      </div>
+    </div>
+    <div class="lvl" style="background:${r.levelColor}22;color:${r.levelColor};border:1px solid ${r.levelColor}44">${r.level}</div>
+  </div>
+
+  <div class="srow">
+    <div class="sc"><div class="sv">${r.total_correct}</div><div class="sn">To'g'ri</div></div>
+    <div class="sc"><div class="sv">${r.theta}</div><div class="sn">Theta θ</div></div>
+    <div class="sc"><div class="sv">${r.score}</div><div class="sn">Ball</div></div>
+  </div>
+
+  <div class="bsec">
+    <div class="btitle">Bo'limlar bo'yicha</div>
+    <div class="bcard">
+      <div class="brow">
+        <div class="bico">🔢</div>
+        <div class="binfo"><div class="blbl">Algebra</div><div class="bsub">${r.alg_correct} / ${r.alg_total} to'g'ri</div></div>
+        <div style="text-align:right">
+          <div class="bpct" style="color:#00c896">${ap}%</div>
+          <div class="bbar"><div class="bfill" style="width:${ap}%;background:linear-gradient(90deg,#00c896,#3a7bd5)"></div></div>
+        </div>
+      </div>
+      <div class="brow">
+        <div class="bico">📐</div>
+        <div class="binfo"><div class="blbl">Geometriya</div><div class="bsub">${r.geo_correct} / ${r.geo_total} to'g'ri</div></div>
+        <div style="text-align:right">
+          <div class="bpct" style="color:#40c4ff">${gp}%</div>
+          <div class="bbar"><div class="bfill" style="width:${gp}%;background:linear-gradient(90deg,#40c4ff,#3a7bd5)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cbtn-wrap">
+    <button class="cbtn" onclick="showCert()">🏅 Sertifikatni ko'rish</button>
+  </div>`;
+
+  document.getElementById("resultScreen").classList.remove("hidden");
+}
+
+// ══════════════════════════════════════════
+//  CERTIFICATE
+// ══════════════════════════════════════════
+function showCert() {
+  const r    = _res;
+  const p    = TG_NAME.split(" ");
+  const ini  = TG_NAME.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase() || "??";
+  const lvlS = r.level.split("—")[0].trim();
+
+  document.getElementById("certIn").innerHTML = `
+    <div class="c-head"><div class="c-org">IDRISXON ACADEMY HUZURIDAGI<br>@Idrisacademybot</div></div>
+    <div class="c-div"></div>
+    <div class="c-title">MATEMATIKA FANINI BILISH DARAJASI<br>TO'G'RISIDA MA'LUMOTNOMA</div>
+    <div class="c-body">
+      <div class="c-pbox">
+        ${TG_PIC
+          ? `<img src="${TG_PIC}" class="c-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="c-pph" style="display:none">${ini}</div>`
+          : `<div class="c-pph">${ini}</div>`}
+      </div>
+      <div class="c-fields">
+        <div class="c-row"><div class="c-key">Familiyasi:</div><div class="c-val">${p[0]||""}</div></div>
+        <div class="c-row"><div class="c-key">Ismi:</div><div class="c-val">${p[1]||""}</div></div>
+        <div class="c-row"><div class="c-key">Otasining ismi:</div><div class="c-val">${p[2]||"—"}</div></div>
+        <div class="c-row" style="margin-top:5px"><div class="c-key">Fan:</div><div class="c-val">Matematika</div></div>
+        <div class="c-row"><div class="c-key">Test ID:</div><div class="c-val">${r.testId}</div></div>
+        <div class="c-row"><div class="c-key">Sana:</div><div class="c-val">${r.date}</div></div>
+      </div>
+    </div>
+    <div class="c-scores">
+      <div class="c-stitle">Natijalar</div>
+      <div class="c-srow"><span>Algebra</span><span class="c-sval">${r.alg_correct} / ${r.alg_total}</span></div>
+      <div class="c-srow"><span>Geometriya</span><span class="c-sval">${r.geo_correct} / ${r.geo_total}</span></div>
+      <div class="c-stotal">
+        <span class="c-stlbl">Umumiy ball <span class="c-chip">${lvlS}</span></span>
+        <span class="c-stval">${r.score}<small style="font-size:12px">/100</small></span>
+      </div>
+    </div>
+    <div class="c-foot">
+      <div><img src="https://i.ibb.co/MDrQcxKv/qr.png" width="54" height="54" alt="QR"></div>
+      <div class="c-sign">Idrisxon Academy<br><b>t.me/Idrisacademybot</b><br>${r.date}</div>
+    </div>
+    <div class="c-notice">Ushbu hujjat norasmiy bo'lib, davlat yoki rasmiy sertifikat hisoblanmaydi.</div>`;
+
+  document.getElementById("certOverlay").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeCert() {
+  document.getElementById("certOverlay").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+function shareCert() {
+  const r   = _res;
+  const txt = `🏅 Mock Test Natijasi\n\n👤 ${TG_NAME}\n📊 Ball: ${r.score}/100\n🎯 ${r.level}\n🔢 Algebra: ${r.alg_correct}/${r.alg_total} | 📐 Geo: ${r.geo_correct}/${r.geo_total}\n📅 ${r.date}\n\n@Idrisacademybot`;
+  if (tg?.isExpanded) {
+    tg.shareToChat?.({ text: txt });
+  } else {
+    navigator.clipboard.writeText(txt).then(() => alert("✅ Nusxa olindi!")).catch(() => {});
+  }
+}
+</script>
+</body>
+</html>
